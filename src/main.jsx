@@ -2,6 +2,7 @@ import '@rainbow-me/rainbowkit/styles.css';
 import {
   getDefaultConfig,
   RainbowKitProvider,
+  darkTheme,
 } from '@rainbow-me/rainbowkit';
 import { WagmiProvider } from 'wagmi';
 import {
@@ -16,23 +17,36 @@ import {
   QueryClient,
 } from "@tanstack/react-query";
 
-import React from 'react'
-import ReactDOM from 'react-dom/client'
-import App from './App.jsx'
-import './index.css'
+import React from 'react';
+import ReactDOM from 'react-dom/client';
+import App from './App.jsx';
+import './index.css';
+
+// Create a client
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      refetchOnWindowFocus: false,
+      retry: 1,
+    },
+  },
+});
+
+// Wagmi config
+const wagmiConfig = getDefaultConfig({
+  appName: "AlphaFlow AI",
+  projectId: "9f4bd472c01ba49282b42e5e1874c2af",
+  chains: [mainnet, polygon, optimism, arbitrum, base],
+});
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    <WagmiProvider config={getDefaultConfig({
-      appName: "AlphaFlow AI",
-      projectId: "9f4bd472c01ba49282b42e5e1874c2af",
-      chains: [mainnet, polygon, optimism, arbitrum, base],
-    })}>
-      <QueryClientProvider client={new QueryClient()}>
-        <RainbowKitProvider>
+    <WagmiProvider config={wagmiConfig}>
+      <QueryClientProvider client={queryClient}>
+        <RainbowKitProvider theme={darkTheme()} coolMode>
           <App />
         </RainbowKitProvider>
       </QueryClientProvider>
     </WagmiProvider>
   </React.StrictMode>,
-)
+);
